@@ -1,4 +1,8 @@
 #!/bin/bash
 
-docker compose -f docker-compose-local.yml --profile tests build storage-bridge-tests
+# docker compose loads every service's env_file, even for a single service:
+# the CI checkout has no .env, so start from the template (like imalive).
+[[ -f .env ]] || cp .env.dist .env
+
+docker compose -f docker-compose-local.yml --profile tests build storage-bridge-tests && \
 docker compose -f docker-compose-local.yml --profile tests run --rm storage-bridge-tests
