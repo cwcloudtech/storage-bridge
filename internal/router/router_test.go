@@ -144,3 +144,16 @@ func TestSwaggerAndOpenAPI(t *testing.T) {
 		t.Errorf("%d documented paths, %d routes", len(docs), len(spec.Paths))
 	}
 }
+
+func TestFavicon(t *testing.T) {
+	srv := newServer(t)
+	for _, p := range []string{"/favicon.ico", "/favicon.png"} {
+		resp, body := get(t, srv.URL+p)
+		if resp.StatusCode != 200 || resp.Header.Get("Content-Type") != "image/png" || !strings.HasPrefix(body, "\x89PNG") {
+			t.Errorf("%s: %d %s", p, resp.StatusCode, resp.Header.Get("Content-Type"))
+		}
+	}
+	if _, body := get(t, srv.URL+"/"); !strings.Contains(body, `rel="icon" type="image/png" href="/favicon.png"`) {
+		t.Error("the Swagger UI page doesn't link the favicon")
+	}
+}

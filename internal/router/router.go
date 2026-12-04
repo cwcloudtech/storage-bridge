@@ -2,6 +2,7 @@
 //
 //	GET /                                        Swagger UI
 //	GET /openapi.json                            OpenAPI document (generated from this router)
+//	GET /favicon.ico, /favicon.png               documentation pages icon
 //	GET /health, /health/, /v1/health, /v1/health/          healthcheck (same payload as before)
 //	GET /manifest, /manifest/, /v1/manifest, /v1/manifest/  manifest.json
 //	GET /metrics, /v1/metrics                    Prometheus metrics
@@ -49,6 +50,8 @@ func New(prom http.Handler, version string) http.Handler {
 
 	r.Get("/openapi.json", handlers.NewOpenAPIHandler(spec))
 	r.Get("/", handlers.SwaggerUI)
+	r.Get("/favicon.ico", handlers.Favicon)
+	r.Get("/favicon.png", handlers.Favicon)
 
 	// otelhttp is applied outermost so the server span wraps the whole request.
 	return otelhttp.NewHandler(r, "storage-bridge")
