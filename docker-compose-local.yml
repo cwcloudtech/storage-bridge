@@ -1,5 +1,3 @@
-version: "3.3"
-
 services: 
   storage-bridge:
     image: comworkio/storage-bridge:latest
@@ -7,12 +5,22 @@ services:
     build: 
       context: .
       dockerfile: Dockerfile
+      target: api
     env_file: 
       - .env
     networks:
       - storage-bridge
     ports:
       - 8080:8080
+  storage-bridge-tests:
+    image: comworkio/storage-bridge-tests:latest
+    container_name: storage-bridge-tests
+    profiles:
+      - tests
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: unit_tests
   storage-bridge-redis:
     image: redis:6.2.6
     restart: always

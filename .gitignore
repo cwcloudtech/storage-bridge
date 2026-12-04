@@ -70,3 +70,8 @@ hs_err_pid*.log
 *.pem
 
 .env
+
+# Go
+/storage-bridge
+*.test
+*.out

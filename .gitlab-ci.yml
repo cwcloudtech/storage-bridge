@@ -1,6 +1,7 @@
 stages:
   - publish
   - deliver
+  - test
   - deploy
 
 mirror:
@@ -15,21 +16,33 @@ mirror:
 build_x86:
   stage: deliver
   script:
-    - setsid ./ci/docker-deliver.sh "x86" "storage-bridge" "1.1"
+    - setsid ./ci/docker-deliver.sh "x86" "storage-bridge"
   only:
     refs:
       - /^(main.*)$/
-    changes:
+    changes: &build_trigger
       - .gitlab-ci.yml
-      - utils/*
-      - routes/*
-      - api.py
-      - requirements.txt
-      - ci/docker-deliver.sh
-      - ci/deploy.sh
-      - ci/compute-env.sh
+      - main.go
+      - go.mod
+      - go.sum
+      - internal/**/*
+      - ci/**/*
       - docker-compose-build-x86.yml
+      - docker-compose-intra.yml
       - Dockerfile
+      - VERSION
+  tags:
+    - imagesbuilder
+
+unit_test:
+  stage: test
+  script:
+    - setsid ./ci/test.sh
+  only:
+    refs:
+      - /^(main.*)$/
+      - merge_requests
+    changes: *build_trigger
   tags:
     - imagesbuilder
 
@@ -40,17 +53,7 @@ deploy:
   only:
     refs:
       - /^(main.*)$/
-    changes:
-      - .gitlab-ci.yml
-      - utils/*
-      - routes/*
-      - api.py
-      - requirements.txt
-      - ci/docker-deliver.sh
-      - ci/deploy.sh
-      - ci/compute-env.sh
-      - docker-compose-build-x86.yml
-      - Dockerfile
+    changes: *build_trigger
   needs:
     - build_x86
   tags:
