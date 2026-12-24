@@ -10,6 +10,7 @@ Since the `2.0.0` version, storage-bridge is written in Go (it was previously a 
 
 * Main repo: https://gitlab.comwork.io/oss/storage-bridge
 * Github mirror: https://github.com/comworkio/storage-bridge.git
+* Gitlab mirror: https://gitlab.com/cwcloudtech/storage-bridge.git
 
 ## Image on the dockerhub
 
