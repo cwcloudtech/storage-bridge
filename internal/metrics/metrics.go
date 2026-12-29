@@ -17,6 +17,7 @@ package metrics
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"sync/atomic"
 	"time"
@@ -138,7 +139,9 @@ func Setup(ctx context.Context, cfg telemetry.Config) (*Metrics, error) {
 	inst.Store(i)
 
 	return &Metrics{
-		Handler:  promhttp.HandlerFor(registry, promhttp.HandlerOpts{Registry: registry}),
+		// A series that can't be served is logged and left out, the others are served.
+		Handler: promhttp.HandlerFor(registry, promhttp.HandlerOpts{Registry: registry, ErrorHandling: promhttp.ContinueOnError,
+			ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelError)}),
 		Shutdown: mp.Shutdown,
 	}, nil
 }
@@ -208,6 +211,16 @@ func Route(r *http.Request) string {
 	return "none"
 }
 
+// metricMethod keeps the metrics' methods to the known ones (a client can send
+// any word as a method, and each would be a series).
+func metricMethod(m string) string {
+	switch m {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions, http.MethodConnect, http.MethodTrace:
+		return m
+	}
+	return "OTHER"
+}
+
 // Middleware counts and times every request by route, method and status.
 func Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -216,7 +229,7 @@ func Middleware(next http.Handler) http.Handler {
 		next.ServeHTTP(rec, r)
 		attrs := metric.WithAttributes(
 			attribute.String("route", Route(r)),
-			attribute.String("method", r.Method),
+			attribute.String("method", metricMethod(r.Method)),
 			attribute.Int("status", rec.status),
 		)
 		i := inst.Load()
