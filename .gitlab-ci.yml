@@ -1,17 +1,7 @@
 stages:
-  - publish
   - deliver
   - test
   - deploy
-
-mirror:
-  stage: publish
-  script:
-    - setsid ./ci/mirror.sh
-  only:
-    - /^(main.*)$/
-  tags:
-    - mirror
 
 build_x86:
   stage: deliver
