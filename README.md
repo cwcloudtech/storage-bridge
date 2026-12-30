@@ -93,7 +93,7 @@ Copy-paste the folder id into the `GOOGLE_DRIVE_FOLDER_ID` environment variable
 * `LISTEN_ADDR` / `LISTEN_PORT` (optional): HTTP listening address and port (default: `0.0.0.0:8080`)
 * `MANIFEST_FILE_PATH` (optional): path of the manifest file (default in the image: `/app/manifest.json`)
 
-The Discord notifications are sent when `DISCORD_TRIGGER` (or `SLACK_TRIGGER`) is `on` and the level is at least `LOG_LEVEL`: deployment, bucket listing, uploaded files, warnings and errors (with the correlation id).
+The Discord and Slack notifications are independent: with a `DISCORD_TOKEN` and a `SLACK_TOKEN`, each one goes to both. They are sent when `DISCORD_TRIGGER` (or `SLACK_TRIGGER`) is `on` and the level is at least `LOG_LEVEL`: deployment, bucket listing, uploaded files, warnings and errors (with the correlation id).
 
 ### OpenTelemetry (optional)
 
